@@ -665,3 +665,95 @@ input:focus {
     transition: none !important;
   }
 }
+
+/* --- Demo tour overlays (?demo=1 / ?demo=auto) — portfolio recording only --- */
+.demo-mode .demo-spotlight {
+  position: relative;
+  z-index: 40;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--forest) 70%, white),
+    0 0 0 10px color-mix(in oklab, var(--forest) 18%, transparent),
+    var(--shadow);
+  border-radius: var(--radius);
+  transition: box-shadow 280ms ease;
+}
+
+.demo-tour {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 80;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.demo-popup {
+  pointer-events: auto;
+  padding: 1rem 1.1rem 0.85rem;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--foam) 92%, white);
+  border: 1px solid color-mix(in oklab, var(--forest-deep) 22%, transparent);
+  box-shadow: 0 22px 48px color-mix(in oklab, var(--forest-deep) 28%, transparent);
+  animation: demo-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.demo-popup-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.demo-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--forest-deep);
+}
+
+.demo-progress {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.demo-popup-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.demo-popup-body {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.demo-popup-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.demo-credit {
+  margin: 0.65rem 0 0;
+  font-size: 0.7rem;
+  color: color-mix(in oklab, var(--ink-soft) 80%, transparent);
+  letter-spacing: 0.02em;
+}
+
+@keyframes demo-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
