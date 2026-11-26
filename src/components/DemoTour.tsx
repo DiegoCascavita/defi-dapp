@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { isAnvilMode } from "@/lib/network";
 
 type DemoStep = {
   id: string;
@@ -11,63 +12,60 @@ type DemoStep = {
   target?: string;
 };
 
-const STEPS: DemoStep[] = [
-  {
-    id: "suite",
-    title: "Cascade DeFi suite",
-    body: "Cascade: stablecoin → lending → vault → dapp on Sepolia. Built by Diego Cascavita as a José-Cruz-style portfolio.",
-  },
-  {
-    id: "connect",
-    title: "Wallet & network",
-    body: "Connect wallet / Sepolia network. Injected MetaMask or Anvil burner locally — this tour reads live Sepolia contracts.",
-    target: ".site-header",
-  },
-  {
-    id: "stablecoin",
-    title: "DSC stablecoin chapter",
-    body: "Mint / manage DSC stablecoin against collateral (defi-stablecoin: DSCEngine + OracleLib). Lending desk borrows mock DAI; DSC is the suite’s chapter-1 overcollateralized USD stable.",
-    target: ".hero",
-  },
-  {
-    id: "market",
-    title: "Lending market pulse",
-    body: "Live LendingPool on Sepolia — dual-oracle priced WETH collateral and DAI liquidity. Pool pulse shows available liquidity, debt, and your balances.",
-    target: ".overview-panel",
-  },
-  {
-    id: "health",
-    title: "Health factor",
-    body: "Supply collateral / borrow (health factor). Liquidatable below 1.0 — threshold ≈ 80% LTV / 125% collateralization.",
-    target: ".health-panel",
-  },
-  {
-    id: "actions",
-    title: "Desk actions",
-    body: "Approve once, then supply DAI, post WETH collateral, borrow or repay. Same flow interviewers expect from an overcollateralized money market.",
-    target: ".actions-panel",
-  },
-  {
-    id: "liquidate",
-    title: "Liquidation / risk path",
-    body: "Liquidation / risk path — cover under-water debt (HF < 1) and receive WETH plus a 5% bonus. Shown as UI (safe to leave untriggered on mainnet-style demos).",
-    target: ".liquidate-panel",
-  },
-  {
-    id: "vault",
-    title: "Cascade Vault",
-    body: "Deposit into ERC-4626 CascadeVault (cvWETH over Sepolia WETH) with IdleStrategy — portfolio yield demo, not production APY.",
-    target: ".vault-panel",
-  },
-  {
-    id: "close",
-    title: "Suite on Sepolia",
-    body: "LendingPool · CascadeVault · IdleStrategy live on Sepolia. Repos: defi-stablecoin → defi-lending → defi-dapp → defi-vault. Diego Cascavita portfolio.",
-    target: ".site-footer",
-  },
-];
+function buildSteps(): DemoStep[] {
+  const net = isAnvilMode ? "Anvil (local)" : "Sepolia";
+  return [
+    {
+      id: "suite",
+      title: "Cascade DeFi suite",
+      body: "Cascade: stablecoin → lending → vault → dapp. Built by Diego Cascavita — DeFi portfolio on Sepolia (this desk: live UI).",
+    },
+    {
+      id: "connect",
+      title: "Wallet & network",
+      body: `Connect wallet / ${net}. Use Anvil account locally or MetaMask on Sepolia.`,
+      target: ".site-header",
+    },
+    {
+      id: "stablecoin",
+      title: "DSC stablecoin chapter",
+      body: "Mint / manage DSC against collateral (defi-stablecoin). This desk borrows DAI from the lending market.",
+      target: ".hero",
+    },
+    {
+      id: "actions",
+      title: "Supply · collateral · borrow",
+      body: "Fill amounts: supply DAI liquidity, post WETH collateral, borrow against health factor.",
+      target: ".actions-panel",
+    },
+    {
+      id: "health",
+      title: "Health factor",
+      body: "Watch HF after collateral / borrow. Liquidatable below 1.0 (~125% collateralization).",
+      target: ".health-panel",
+    },
+    {
+      id: "liquidate",
+      title: "Liquidation / risk path",
+      body: "Cover underwater debt (HF < 1) for WETH + 5% bonus — risk path UI.",
+      target: ".liquidate-panel",
+    },
+    {
+      id: "vault",
+      title: "Cascade Vault",
+      body: "Deposit into ERC-4626 CascadeVault — portfolio yield demo, not production APY.",
+      target: ".vault-panel",
+    },
+    {
+      id: "close",
+      title: "Diego Cascavita portfolio",
+      body: "defi-stablecoin → defi-lending → defi-dapp → defi-vault. Built by Diego Cascavita — DeFi portfolio on Sepolia.",
+      target: ".site-footer",
+    },
+  ];
+}
 
-const AUTO_MS = 28_000;
+const AUTO_MS = 3_500;
 
 /**
  * Interview-quality English overlay tour.
@@ -80,13 +78,14 @@ export function DemoTour() {
   const enabled = demo === "1" || demo === "true" || demo === "auto";
   const auto = demo === "auto";
 
+  const STEPS = useMemo(() => buildSteps(), []);
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
   const step = STEPS[Math.min(index, STEPS.length - 1)];
   const progress = useMemo(
     () => `${index + 1} / ${STEPS.length}`,
-    [index],
+    [index, STEPS.length],
   );
 
   const focusTarget = useCallback((selector?: string) => {
@@ -110,7 +109,7 @@ export function DemoTour() {
     if (index >= STEPS.length - 1) return;
     const t = window.setTimeout(() => setIndex((i) => i + 1), AUTO_MS);
     return () => window.clearTimeout(t);
-  }, [enabled, auto, visible, index]);
+  }, [enabled, auto, visible, index, STEPS.length]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -168,7 +167,7 @@ export function DemoTour() {
             </button>
           )}
         </div>
-        <p className="demo-credit">Diego Cascavita · Cascade suite · Sepolia</p>
+        <p className="demo-credit">Diego Cascavita · Cascade suite · DeFi portfolio</p>
       </div>
     </div>
   );
