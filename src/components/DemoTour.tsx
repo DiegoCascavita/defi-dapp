@@ -10,6 +10,8 @@ type DemoStep = {
   body: string;
   /** CSS selector to scroll/highlight; empty = hero / suite overview */
   target?: string;
+  /** Emphasize end-of-demo recap overlay */
+  summary?: boolean;
 };
 
 function buildSteps(): DemoStep[] {
@@ -57,10 +59,11 @@ function buildSteps(): DemoStep[] {
       target: ".vault-panel",
     },
     {
-      id: "close",
-      title: "Diego Cascavita portfolio",
-      body: "defi-stablecoin → defi-lending → defi-dapp → defi-vault. Built by Diego Cascavita — DeFi portfolio on Sepolia.",
-      target: ".site-footer",
+      id: "summary",
+      title: "What we just did",
+      body: "1) Connect wallet  2) Mint test tokens  3) Supply DAI  4) Post WETH collateral  5) Borrow + check health factor  6) Liquidate UI  7) CascadeVault deposit. Built by Diego Cascavita — DeFi portfolio.",
+      target: ".desk",
+      summary: true,
     },
   ];
 }
@@ -128,9 +131,11 @@ export function DemoTour() {
 
   return (
     <div className="demo-tour" role="dialog" aria-label="Cascade demo tour">
-      <div className="demo-popup">
+      <div className={step.summary ? "demo-popup demo-popup-summary" : "demo-popup"}>
         <div className="demo-popup-meta">
-          <span className="demo-badge">Cascade demo</span>
+          <span className="demo-badge">
+            {step.summary ? "Demo summary" : "Cascade demo"}
+          </span>
           <span className="demo-progress">{progress}</span>
         </div>
         <h3 className="demo-popup-title">{step.title}</h3>

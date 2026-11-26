@@ -687,6 +687,10 @@ input:focus {
   pointer-events: none;
 }
 
+.demo-tour:has(.demo-popup-summary) {
+  width: min(28rem, calc(100vw - 2rem));
+}
+
 .demo-popup {
   pointer-events: auto;
   padding: 1rem 1.1rem 0.85rem;
@@ -745,6 +749,18 @@ input:focus {
   font-size: 0.7rem;
   color: color-mix(in oklab, var(--ink-soft) 80%, transparent);
   letter-spacing: 0.02em;
+}
+
+.demo-popup-summary {
+  width: min(28rem, calc(100vw - 2rem));
+  border-color: color-mix(in oklab, var(--forest) 45%, transparent);
+  background: color-mix(in oklab, var(--foam) 96%, var(--forest) 4%);
+}
+
+.demo-popup-summary .demo-popup-body {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
 }
 
 @keyframes demo-pop {
