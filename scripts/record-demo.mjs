@@ -114,6 +114,14 @@ async function shot(name) {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 }
 
+async function countdownThenNext() {
+  for (const n of [3, 2, 1]) {
+    await page.evaluate((value) => window.dispatchEvent(new CustomEvent("demo:countdown", { detail: value })), n);
+    await wander(1_000);
+  }
+  await next();
+}
+
 async function next() {
   await click(page.locator(".demo-popup").getByRole("button", { name: "Next", exact: true }));
   await page.waitForTimeout(900);
@@ -133,10 +141,10 @@ await page.locator(".demo-slide").waitFor();
 const SLIDE_DWELL_MS = [9_000, 10_000, 14_000, 12_000, 9_000, 7_000];
 for (const [i, dwell] of SLIDE_DWELL_MS.entries()) {
   await shot(`01-slide-${i + 1}-start`);
-  await wander(dwell / 2);
+  await wander((dwell - 3_000) / 2);
   await shot(`01-slide-${i + 1}-end`);
-  await wander(dwell / 2);
-  await next();
+  await wander((dwell - 3_000) / 2);
+  await countdownThenNext();
 }
 
 // 1 connect
@@ -144,8 +152,8 @@ for (const [i, dwell] of SLIDE_DWELL_MS.entries()) {
 await click(page.getByRole("button", { name: "Anvil account" }));
 await page.getByText(/0xf39F/).first().waitFor();
 await shot("02-connected");
-await wander(4_000);
-await next();
+await wander(1_000);
+await countdownThenNext();
 
 // 3 mint
 await click(actions.getByRole("button", { name: /Mint 100k DAI/ }));
@@ -153,8 +161,8 @@ await settleTx();
 await click(actions.getByRole("button", { name: /Mint 10 WETH/ }));
 await settleTx();
 await shot("03-minted");
-await wander(4_000);
-await next();
+await wander(1_000);
+await countdownThenNext();
 
 // 4 supply
 await type(actions.getByLabel("Supply liquidity", { exact: true }), "5000");
@@ -162,8 +170,8 @@ await shot("04-supply-typed");
 await click(actions.getByRole("button", { name: "Supply", exact: true }));
 await settleTx();
 await shot("04-supplied");
-await wander(5_000);
-await next();
+await wander(2_000);
+await countdownThenNext();
 
 // 5 collateral
 await click(actions.getByRole("tab", { name: "Collateral" }));
@@ -171,8 +179,8 @@ await type(actions.getByLabel("Deposit collateral", { exact: true }), "1");
 await shot("05-collateral-typed");
 await click(actions.getByRole("button", { name: "Deposit", exact: true }));
 await settleTx();
-await wander(7_000);
-await next();
+await wander(4_000);
+await countdownThenNext();
 
 // 6 borrow
 await click(actions.getByRole("tab", { name: "Borrow / repay" }));
@@ -180,20 +188,20 @@ await type(actions.getByLabel("Borrow", { exact: true }), "500");
 await shot("06-borrow-typed");
 await click(actions.getByRole("button", { name: "Borrow", exact: true }));
 await settleTx();
-await wander(5_000);
-await next();
+await wander(2_000);
+await countdownThenNext();
 
 // 7 health factor
 await shot("07-health");
-await wander(7_000);
-await next();
+await wander(4_000);
+await countdownThenNext();
 
 // 8 liquidate (filled, not submitted)
 await type(page.locator("#borrower"), BORROWER, 25);
 await type(page.locator("#debt-cover"), "10");
 await shot("08-liquidate-filled");
-await wander(6_000);
-await next();
+await wander(3_000);
+await countdownThenNext();
 
 // 9 vault
 await click(vault.getByRole("button", { name: /Mint 100k vault/ }));
@@ -203,8 +211,8 @@ await shot("09-vault-typed");
 await click(vault.getByRole("button", { name: "Deposit", exact: true }));
 await settleTx();
 await shot("09-vault-deposited");
-await wander(5_000);
-await next();
+await wander(2_000);
+await countdownThenNext();
 
 // 10 summary
 await shot("10-summary");

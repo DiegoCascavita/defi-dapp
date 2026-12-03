@@ -17,8 +17,6 @@ type DemoStep = {
   summary?: boolean;
   /** Intro slide shown full-area over the app (id in DEMO_SLIDES). */
   slide?: string;
-  /** Milliseconds this step remains visible before its countdown appears. */
-  dwellMs?: number;
 };
 
 function buildSteps(): DemoStep[] {
@@ -30,7 +28,6 @@ function buildSteps(): DemoStep[] {
       body: "A four-repo DeFi suite by Diego Cascavita.",
       section: "slide-1",
       slide: "slide-1",
-      dwellMs: 8_000,
     },
     {
       id: "slide-2",
@@ -38,7 +35,6 @@ function buildSteps(): DemoStep[] {
       body: "Lend, borrow, monitor HF, liquidate, vault.",
       section: "slide-2",
       slide: "slide-2",
-      dwellMs: 9_000,
     },
     {
       id: "slide-3",
@@ -46,7 +42,6 @@ function buildSteps(): DemoStep[] {
       body: "dApp, pool, dual oracle, vault, strategies.",
       section: "slide-3",
       slide: "slide-3",
-      dwellMs: 13_000,
     },
     {
       id: "slide-4",
@@ -54,7 +49,6 @@ function buildSteps(): DemoStep[] {
       body: "LTV, health factor, oracles, ERC-4626, permit.",
       section: "slide-4",
       slide: "slide-4",
-      dwellMs: 12_000,
     },
     {
       id: "slide-5",
@@ -62,7 +56,6 @@ function buildSteps(): DemoStep[] {
       body: "Reentrancy, CEI, tests and CI.",
       section: "slide-5",
       slide: "slide-5",
-      dwellMs: 9_000,
     },
     {
       id: "slide-6",
@@ -70,7 +63,6 @@ function buildSteps(): DemoStep[] {
       body: "Connect to vault to summary, all live.",
       section: "slide-6",
       slide: "slide-6",
-      dwellMs: 7_000,
     },
     {
       id: "connect",
@@ -195,20 +187,18 @@ export function DemoTour() {
   }, [enabled, auto, index, STEPS.length]);
 
   useEffect(() => {
-    if (!enabled || !step.dwellMs) {
-      setCountdown(null);
-      return;
-    }
-    const dwellMs = step.dwellMs;
-    const startedAt = performance.now();
-    const update = () => {
-      const remaining = Math.ceil((dwellMs - (performance.now() - startedAt)) / 1000);
-      setCountdown(remaining >= 1 && remaining <= 3 ? remaining : null);
+    if (!enabled) return;
+    const onCountdown = (event: Event) => {
+      const n = (event as CustomEvent<number>).detail;
+      setCountdown(n >= 1 && n <= 3 ? n : null);
     };
-    update();
-    const interval = window.setInterval(update, 100);
-    return () => window.clearInterval(interval);
-  }, [enabled, step]);
+    window.addEventListener("demo:countdown", onCountdown);
+    return () => window.removeEventListener("demo:countdown", onCountdown);
+  }, [enabled]);
+
+  useEffect(() => {
+    setCountdown(null);
+  }, [index]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -274,10 +264,10 @@ export function DemoTour() {
         </div>
       ) : null}
 
-      {slide && countdown ? (
+      {countdown ? (
         <div className="demo-countdown" aria-live="polite">
           <strong key={countdown}>{countdown}</strong>
-          <span>Next slide in</span>
+          <span>Next step in</span>
         </div>
       ) : null}
 
