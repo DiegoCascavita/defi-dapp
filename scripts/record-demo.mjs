@@ -128,22 +128,19 @@ await page.locator(".demo-script").waitFor();
 await page.waitForTimeout(800);
 const readyOffsetSec = (Date.now() - startedAt) / 1000 - 0.3;
 await page.locator(".demo-slide").waitFor();
-await shot("01-slide-1");
 
 // Intro slides (main area) while the English script column follows along.
-await wander(5_500);
-await next();
-await shot("01-slide-2");
-await wander(6_500);
-await next();
-await shot("01-slide-3");
-await wander(6_000);
-await next();
-await shot("01-slide-4");
-await wander(6_500);
-await next();
+const SLIDE_DWELL_MS = [9_000, 10_000, 14_000, 12_000, 9_000, 7_000];
+for (const [i, dwell] of SLIDE_DWELL_MS.entries()) {
+  await shot(`01-slide-${i + 1}-start`);
+  await wander(dwell / 2);
+  await shot(`01-slide-${i + 1}-end`);
+  await wander(dwell / 2);
+  await next();
+}
 
-// 2 connect
+// 1 connect
+
 await click(page.getByRole("button", { name: "Anvil account" }));
 await page.getByText(/0xf39F/).first().waitFor();
 await shot("02-connected");

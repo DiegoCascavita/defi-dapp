@@ -936,3 +936,97 @@ body.demo-mode nextjs-portal {
     transform: none;
   }
 }
+
+.demo-slide.is-diagram {
+  padding: 1.2rem 2rem 4.5rem;
+}
+
+.demo-slide.is-diagram .demo-slide-card {
+  width: min(62rem, 100%);
+}
+
+.demo-slide.is-diagram .demo-slide-title {
+  margin-bottom: 0.7rem;
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+}
+
+.demo-slide-list.is-columns li {
+  font-size: 1.02rem;
+}
+
+.arch-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+.arch-in {
+  opacity: 0;
+  animation: demo-slide-in 520ms ease forwards;
+}
+
+.arch-node {
+  fill: #ffffff;
+  stroke: var(--forest);
+  stroke-width: 2;
+}
+
+.arch-node.arch-ui {
+  fill: #e3f1e8;
+}
+
+.arch-node.arch-oracle {
+  fill: #fff6df;
+  stroke: #b7791f;
+}
+
+.arch-node.arch-vault {
+  fill: #e8f0fb;
+  stroke: #3b6db3;
+}
+
+.arch-node.is-dashed {
+  stroke-dasharray: 7 6;
+  fill: #f7f9f7;
+}
+
+.arch-title {
+  font-size: 19px;
+  font-weight: 700;
+  fill: var(--forest-deep);
+}
+
+.arch-line {
+  font-size: 14px;
+  fill: var(--ink-soft);
+}
+
+.arch-arrow {
+  fill: none;
+  stroke: var(--forest-deep);
+  stroke-width: 2.4;
+}
+
+.arch-arrow.is-dashed {
+  stroke-dasharray: 6 6;
+  stroke: #6b7f72;
+}
+
+.arch-head {
+  fill: var(--forest-deep);
+}
+
+.arch-chain {
+  fill: color-mix(in oklab, white 35%, transparent);
+  stroke: color-mix(in oklab, var(--forest) 55%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+}
+
+.arch-chain-label,
+.arch-legend {
+  font-size: 13px;
+  fill: var(--ink-soft);
+  letter-spacing: 0.02em;
+}

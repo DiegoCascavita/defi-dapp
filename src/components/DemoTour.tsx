@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isAnvilMode } from "@/lib/network";
+import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { DEMO_SCRIPT, DEMO_SLIDES } from "./demoScript";
 
 type DemoStep = {
@@ -23,31 +24,45 @@ function buildSteps(): DemoStep[] {
   return [
     {
       id: "slide-1",
-      title: "Intro 1/4 · What Cascade is",
+      title: "Intro 1/6 · Cascade, end to end",
       body: "A four-repo DeFi suite by Diego Cascavita.",
       section: "slide-1",
       slide: "slide-1",
     },
     {
       id: "slide-2",
-      title: "Intro 2/4 · Architecture",
-      body: "Engine, pool, dual oracle, vault and dApp.",
+      title: "Intro 2/6 · What the app does",
+      body: "Lend, borrow, monitor HF, liquidate, vault.",
       section: "slide-2",
       slide: "slide-2",
     },
     {
       id: "slide-3",
-      title: "Intro 3/4 · DeFi concepts",
-      body: "Collateral, health factor, liquidations, shares.",
+      title: "Intro 3/6 · Architecture",
+      body: "dApp, pool, dual oracle, vault, strategies.",
       section: "slide-3",
       slide: "slide-3",
     },
     {
       id: "slide-4",
-      title: "Intro 4/4 · The plan",
-      body: "Connect to vault to summary, all live.",
+      title: "Intro 4/6 · Advanced concepts",
+      body: "LTV, health factor, oracles, ERC-4626, permit.",
       section: "slide-4",
       slide: "slide-4",
+    },
+    {
+      id: "slide-5",
+      title: "Intro 5/6 · Security",
+      body: "Reentrancy, CEI, tests and CI.",
+      section: "slide-5",
+      slide: "slide-5",
+    },
+    {
+      id: "slide-6",
+      title: "Intro 6/6 · The plan",
+      body: "Connect to vault to summary, all live.",
+      section: "slide-6",
+      slide: "slide-6",
     },
     {
       id: "connect",
@@ -215,17 +230,21 @@ export function DemoTour() {
       </aside>
 
       {slide ? (
-        <div className="demo-slide" role="region" aria-label={slide.title} key={slide.id}>
+        <div className={slide.diagram ? "demo-slide is-diagram" : "demo-slide"} role="region" aria-label={slide.title} key={slide.id}>
           <div className="demo-slide-card">
             <span className="demo-slide-kicker">{slide.kicker}</span>
             <h2 className="demo-slide-title">{slide.title}</h2>
-            <ul className={slide.columns ? "demo-slide-list is-columns" : "demo-slide-list"}>
-              {slide.bullets.map((text, i) => (
-                <li key={text} style={{ animationDelay: `${450 + i * 380}ms` }}>
-                  {text}
-                </li>
-              ))}
-            </ul>
+            {slide.diagram ? (
+              <ArchitectureDiagram />
+            ) : (
+              <ul className={slide.columns ? "demo-slide-list is-columns" : "demo-slide-list"}>
+                {slide.bullets.map((text, i) => (
+                  <li key={text} style={{ animationDelay: `${450 + i * 380}ms` }}>
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       ) : null}
