@@ -1,16 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isAnvilMode } from "@/lib/network";
+import { DEMO_SCRIPT } from "./demoScript";
 
 type DemoStep = {
   id: string;
   title: string;
   body: string;
-  /** CSS selector to scroll/highlight; empty = hero / suite overview */
+  /** Script section highlighted in the side column while this step is active. */
+  section: string;
+  /** CSS selector to scroll/highlight in the app. */
   target?: string;
-  /** Emphasize end-of-demo recap overlay */
   summary?: boolean;
 };
 
@@ -20,49 +22,71 @@ function buildSteps(): DemoStep[] {
     {
       id: "suite",
       title: "Cascade DeFi suite",
-      body: "Cascade: stablecoin → lending → vault → dapp. Built by Diego Cascavita — DeFi portfolio on Sepolia (this desk: live UI).",
+      body: "stablecoin → lending → vault → dapp. Built by Diego Cascavita.",
+      section: "intro",
     },
     {
       id: "connect",
-      title: "Wallet & network",
-      body: `Connect wallet / ${net}. Use Anvil account locally or MetaMask on Sepolia.`,
+      title: "Connect wallet",
+      body: `Wallet on ${net} via wagmi.`,
+      section: "connect",
       target: ".site-header",
     },
     {
-      id: "stablecoin",
-      title: "DSC stablecoin chapter",
-      body: "Mint / manage DSC against collateral (defi-stablecoin). This desk borrows DAI from the lending market.",
-      target: ".hero",
+      id: "mint",
+      title: "Mint test tokens",
+      body: "Faucet mints DAI and WETH (Anvil only).",
+      section: "mint",
+      target: ".actions-panel",
     },
     {
-      id: "actions",
-      title: "Supply · collateral · borrow",
-      body: "Fill amounts: supply DAI liquidity, post WETH collateral, borrow against health factor.",
+      id: "supply",
+      title: "Supply liquidity",
+      body: "Approve, then supply DAI to the lending pool.",
+      section: "supply",
+      target: ".actions-panel",
+    },
+    {
+      id: "collateral",
+      title: "Post collateral",
+      body: "Deposit WETH. Oracles price it for the borrow limit.",
+      section: "collateral",
+      target: ".actions-panel",
+    },
+    {
+      id: "borrow",
+      title: "Borrow DAI",
+      body: "Borrow against collateral, then watch the health factor.",
+      section: "borrow",
       target: ".actions-panel",
     },
     {
       id: "health",
       title: "Health factor",
-      body: "Watch HF after collateral / borrow. Liquidatable below 1.0 (~125% collateralization).",
+      body: "Liquidatable below 1.0 (~125% collateralization).",
+      section: "borrow",
       target: ".health-panel",
     },
     {
       id: "liquidate",
-      title: "Liquidation / risk path",
-      body: "Cover underwater debt (HF < 1) for WETH + 5% bonus — risk path UI.",
+      title: "Liquidation path",
+      body: "Cover debt when HF < 1 and receive WETH + 5% bonus.",
+      section: "liquidate",
       target: ".liquidate-panel",
     },
     {
       id: "vault",
-      title: "Cascade Vault",
-      body: "Deposit into ERC-4626 CascadeVault — portfolio yield demo, not production APY.",
+      title: "ERC-4626 CascadeVault",
+      body: "Deposit assets, receive shares, IdleStrategy behind.",
+      section: "vault",
       target: ".vault-panel",
     },
     {
       id: "summary",
       title: "What we just did",
-      body: "1) Connect wallet  2) Mint test tokens  3) Supply DAI  4) Post WETH collateral  5) Borrow + check health factor  6) Liquidate UI  7) CascadeVault deposit. Built by Diego Cascavita — DeFi portfolio.",
-      target: ".desk",
+      body: "Connect → mint → supply → collateral → borrow / HF → liquidate UI → vault deposit. Built by Diego Cascavita.",
+      section: "closing",
+      target: ".site-footer",
       summary: true,
     },
   ];
@@ -71,9 +95,8 @@ function buildSteps(): DemoStep[] {
 const AUTO_MS = 3_500;
 
 /**
- * Interview-quality English overlay tour.
- * Enable with ?demo=1 (or ?demo=auto for timed advance).
- * Session-only / portfolio demo — not required for production UX.
+ * Split-screen demo mode (?demo=1): app on the left, Spanish script column on the right,
+ * small English popup over the app. ?demo=auto advances steps on a timer.
  */
 export function DemoTour() {
   const params = useSearchParams();
@@ -83,19 +106,20 @@ export function DemoTour() {
 
   const STEPS = useMemo(() => buildSteps(), []);
   const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [popupVisible, setPopupVisible] = useState(true);
+  const scriptRef = useRef<HTMLElement | null>(null);
 
   const step = STEPS[Math.min(index, STEPS.length - 1)];
-  const progress = useMemo(
-    () => `${index + 1} / ${STEPS.length}`,
-    [index, STEPS.length],
-  );
+  const progress = `${index + 1} / ${STEPS.length}`;
 
   const focusTarget = useCallback((selector?: string) => {
     document
       .querySelectorAll(".demo-spotlight")
       .forEach((el) => el.classList.remove("demo-spotlight"));
-    if (!selector) return;
+    if (!selector) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     const el = document.querySelector(selector);
     if (!el) return;
     el.classList.add("demo-spotlight");
@@ -103,16 +127,24 @@ export function DemoTour() {
   }, []);
 
   useEffect(() => {
-    if (!enabled || !visible) return;
+    if (!enabled) return;
     focusTarget(step.target);
-  }, [enabled, visible, step, focusTarget]);
+  }, [enabled, step, focusTarget]);
 
   useEffect(() => {
-    if (!enabled || !auto || !visible) return;
+    if (!enabled) return;
+    const column = scriptRef.current;
+    const active = column?.querySelector<HTMLElement>(`[data-section="${step.section}"]`);
+    if (!column || !active) return;
+    column.scrollTo({ top: Math.max(0, active.offsetTop - 72), behavior: "smooth" });
+  }, [enabled, step.section]);
+
+  useEffect(() => {
+    if (!enabled || !auto) return;
     if (index >= STEPS.length - 1) return;
     const t = window.setTimeout(() => setIndex((i) => i + 1), AUTO_MS);
     return () => window.clearTimeout(t);
-  }, [enabled, auto, visible, index, STEPS.length]);
+  }, [enabled, auto, index, STEPS.length]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -125,55 +157,79 @@ export function DemoTour() {
     };
   }, [enabled]);
 
-  if (!enabled || !visible) return null;
+  if (!enabled) return null;
 
   const isLast = index >= STEPS.length - 1;
 
   return (
-    <div className="demo-tour" role="dialog" aria-label="Cascade demo tour">
-      <div className={step.summary ? "demo-popup demo-popup-summary" : "demo-popup"}>
-        <div className="demo-popup-meta">
-          <span className="demo-badge">
-            {step.summary ? "Demo summary" : "Cascade demo"}
-          </span>
-          <span className="demo-progress">{progress}</span>
-        </div>
-        <h3 className="demo-popup-title">{step.title}</h3>
-        <p className="demo-popup-body">{step.body}</p>
-        <div className="demo-popup-actions">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={index === 0}
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+    <>
+      <aside className="demo-script" ref={scriptRef} aria-label="Guion de la demo">
+        <header className="demo-script-head">
+          <span className="demo-script-kicker">Guion · leer en voz alta</span>
+          <strong>Cascade · Diego Cascavita</strong>
+        </header>
+        {DEMO_SCRIPT.map((section) => (
+          <section
+            key={section.id}
+            data-section={section.id}
+            className={
+              section.id === step.section
+                ? "demo-script-section is-active"
+                : "demo-script-section"
+            }
           >
-            Back
-          </button>
-          {!isLast ? (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setIndex((i) => Math.min(STEPS.length - 1, i + 1))}
-            >
-              Next
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                setVisible(false);
-                document
-                  .querySelectorAll(".demo-spotlight")
-                  .forEach((el) => el.classList.remove("demo-spotlight"));
-              }}
-            >
-              Done
-            </button>
-          )}
+            <h4>{section.title}</h4>
+            {section.paragraphs?.map((text) => <p key={text}>{text}</p>)}
+            {section.bullets ? (
+              <ul>
+                {section.bullets.map((text) => <li key={text}>{text}</li>)}
+              </ul>
+            ) : null}
+          </section>
+        ))}
+      </aside>
+
+      {popupVisible ? (
+        <div className="demo-tour" role="dialog" aria-label="Cascade demo tour">
+          <div className={step.summary ? "demo-popup demo-popup-summary" : "demo-popup"}>
+            <div className="demo-popup-meta">
+              <span className="demo-badge">
+                {step.summary ? "Demo summary" : "Cascade demo"}
+              </span>
+              <span className="demo-progress">{progress}</span>
+            </div>
+            <h3 className="demo-popup-title">{step.title}</h3>
+            <p className="demo-popup-body">{step.body}</p>
+            <div className="demo-popup-actions">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={index === 0}
+                onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              >
+                Back
+              </button>
+              {!isLast ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setIndex((i) => Math.min(STEPS.length - 1, i + 1))}
+                >
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setPopupVisible(false)}
+                >
+                  Done
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-        <p className="demo-credit">Diego Cascavita · Cascade suite · DeFi portfolio</p>
-      </div>
-    </div>
+      ) : null}
+    </>
   );
 }
