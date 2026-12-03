@@ -222,6 +222,12 @@ export function DemoTour() {
         <header className="demo-script-head">
           <span className="demo-script-kicker">Script · read aloud</span>
           <strong>Cascade · Diego Cascavita</strong>
+          {countdown ? (
+            <div className="demo-countdown" aria-live="polite">
+              <strong key={countdown}>{countdown}</strong>
+              <span>Next step in</span>
+            </div>
+          ) : null}
         </header>
         {DEMO_SCRIPT.map((section) => (
           <section
@@ -261,13 +267,6 @@ export function DemoTour() {
               </ul>
             )}
           </div>
-        </div>
-      ) : null}
-
-      {countdown ? (
-        <div className="demo-countdown" aria-live="polite">
-          <strong key={countdown}>{countdown}</strong>
-          <span>Next step in</span>
         </div>
       ) : null}
 
