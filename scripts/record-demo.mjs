@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Records the Cascade split-screen demo (?demo=1) with Playwright.
+ * Records the Cascade split-screen demo (intro slides + live flow) (?demo=1) with Playwright.
  * Requires: Anvil + deployed lending/vault, `npm run dev`, `npx playwright install chromium`, ffmpeg.
  *
  *   node scripts/record-demo.mjs /tmp/cascade-demo/out.mp4
@@ -100,13 +100,13 @@ async function settleTx() {
 async function wander(ms) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    const dx = (Math.random() - 0.5) * 160;
-    const dy = (Math.random() - 0.5) * 90;
+    const dx = (Math.random() - 0.5) * 520;
+    const dy = (Math.random() - 0.5) * 300;
     await glide(
       Math.min(980, Math.max(120, pointer.x + dx)),
       Math.min(640, Math.max(120, pointer.y + dy)),
     );
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(260);
   }
 }
 
@@ -127,10 +127,20 @@ await page.getByRole("button", { name: "Anvil account" }).waitFor();
 await page.locator(".demo-script").waitFor();
 await page.waitForTimeout(800);
 const readyOffsetSec = (Date.now() - startedAt) / 1000 - 0.3;
-await shot("01-intro");
+await page.locator(".demo-slide").waitFor();
+await shot("01-slide-1");
 
-// 1 intro: script column is the focus; keep the pointer alive.
-await wander(22_000);
+// Intro slides (main area) while the English script column follows along.
+await wander(5_500);
+await next();
+await shot("01-slide-2");
+await wander(6_500);
+await next();
+await shot("01-slide-3");
+await wander(6_000);
+await next();
+await shot("01-slide-4");
+await wander(6_500);
 await next();
 
 // 2 connect

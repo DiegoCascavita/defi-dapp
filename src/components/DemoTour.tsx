@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isAnvilMode } from "@/lib/network";
-import { DEMO_SCRIPT } from "./demoScript";
+import { DEMO_SCRIPT, DEMO_SLIDES } from "./demoScript";
 
 type DemoStep = {
   id: string;
@@ -14,16 +14,40 @@ type DemoStep = {
   /** CSS selector to scroll/highlight in the app. */
   target?: string;
   summary?: boolean;
+  /** Intro slide shown full-area over the app (id in DEMO_SLIDES). */
+  slide?: string;
 };
 
 function buildSteps(): DemoStep[] {
   const net = isAnvilMode ? "Anvil (local)" : "Sepolia";
   return [
     {
-      id: "suite",
-      title: "Cascade DeFi suite",
-      body: "stablecoin → lending → vault → dapp. Built by Diego Cascavita.",
-      section: "intro",
+      id: "slide-1",
+      title: "Intro 1/4 · What Cascade is",
+      body: "A four-repo DeFi suite by Diego Cascavita.",
+      section: "slide-1",
+      slide: "slide-1",
+    },
+    {
+      id: "slide-2",
+      title: "Intro 2/4 · Architecture",
+      body: "Engine, pool, dual oracle, vault and dApp.",
+      section: "slide-2",
+      slide: "slide-2",
+    },
+    {
+      id: "slide-3",
+      title: "Intro 3/4 · DeFi concepts",
+      body: "Collateral, health factor, liquidations, shares.",
+      section: "slide-3",
+      slide: "slide-3",
+    },
+    {
+      id: "slide-4",
+      title: "Intro 4/4 · The plan",
+      body: "Connect to vault to summary, all live.",
+      section: "slide-4",
+      slide: "slide-4",
     },
     {
       id: "connect",
@@ -95,7 +119,7 @@ function buildSteps(): DemoStep[] {
 const AUTO_MS = 3_500;
 
 /**
- * Split-screen demo mode (?demo=1): app on the left, Spanish script column on the right,
+ * Split-screen demo mode (?demo=1): app on the left, English script column on the right,
  * small English popup over the app. ?demo=auto advances steps on a timer.
  */
 export function DemoTour() {
@@ -160,12 +184,13 @@ export function DemoTour() {
   if (!enabled) return null;
 
   const isLast = index >= STEPS.length - 1;
+  const slide = DEMO_SLIDES.find((item) => item.id === step.slide);
 
   return (
     <>
-      <aside className="demo-script" ref={scriptRef} aria-label="Guion de la demo">
+      <aside className="demo-script" ref={scriptRef} aria-label="Demo script">
         <header className="demo-script-head">
-          <span className="demo-script-kicker">Guion · leer en voz alta</span>
+          <span className="demo-script-kicker">Script · read aloud</span>
           <strong>Cascade · Diego Cascavita</strong>
         </header>
         {DEMO_SCRIPT.map((section) => (
@@ -188,6 +213,22 @@ export function DemoTour() {
           </section>
         ))}
       </aside>
+
+      {slide ? (
+        <div className="demo-slide" role="region" aria-label={slide.title} key={slide.id}>
+          <div className="demo-slide-card">
+            <span className="demo-slide-kicker">{slide.kicker}</span>
+            <h2 className="demo-slide-title">{slide.title}</h2>
+            <ul className={slide.columns ? "demo-slide-list is-columns" : "demo-slide-list"}>
+              {slide.bullets.map((text, i) => (
+                <li key={text} style={{ animationDelay: `${450 + i * 380}ms` }}>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
 
       {popupVisible ? (
         <div className="demo-tour" role="dialog" aria-label="Cascade demo tour">
