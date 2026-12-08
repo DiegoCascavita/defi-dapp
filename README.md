@@ -1,4 +1,4 @@
-# Cascade Lend (defi-dapp)
+﻿# Cascade Lend (defi-dapp)
 
 Next.js + TypeScript portfolio dApp for the overcollateralized lending market in [DiegoCascavita/defi-lending](https://github.com/DiegoCascavita/defi-lending), plus a **demo Cascade Vault** panel (ERC-4626) wired to [DiegoCascavita/defi-vault](https://github.com/DiegoCascavita/defi-vault).
 
@@ -8,7 +8,7 @@ Stack: **wagmi / viem**, injected wallet (MetaMask) + optional WalletConnect, **
 
 [![Cascade demo](./docs/demo-poster.jpg)](https://github.com/DiegoCascavita/defi-dapp/releases/download/cascade-demo-en-slides/cascade-demo-en-slides.mp4)
 
-Short English walkthrough of Cascade Lend (wallet, supply/borrow, health factor) and the demo Cascade Vault panel. Click the preview to open the full .mp4 (GitHub Release asset — not committed here).
+Updated English walkthrough of Cascade Lend (wallet, supply/borrow, health factor) and the demo Cascade Vault panel. Click the preview to open the full .mp4 (GitHub Release asset — not committed here).
 
 
 ## Cascade Suite
