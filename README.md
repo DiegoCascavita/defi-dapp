@@ -6,13 +6,10 @@ Stack: **wagmi / viem**, injected wallet (MetaMask) + optional WalletConnect, **
 
 ## Demo
 
-<video controls width="100%">
-  <source src="https://github.com/DiegoCascavita/defi-dapp/releases/download/cascade-demo-en-slides/cascade-demo-en-slides.mp4" type="video/mp4">
-</video>
+[![Cascade demo](./docs/demo-poster.jpg)](https://github.com/DiegoCascavita/defi-dapp/releases/download/cascade-demo-en-slides/cascade-demo-en-slides.mp4)
 
-Short English walkthrough of Cascade Lend (wallet, supply/borrow, health factor) and the demo Cascade Vault panel. Hosted as a GitHub Release asset — not committed to git.
+Short English walkthrough of Cascade Lend (wallet, supply/borrow, health factor) and the demo Cascade Vault panel. Click the preview to open the full .mp4 (GitHub Release asset — not committed here).
 
-[Download .mp4](https://github.com/DiegoCascavita/defi-dapp/releases/download/cascade-demo-en-slides/cascade-demo-en-slides.mp4)
 
 ## Cascade Suite
 
