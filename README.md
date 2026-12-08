@@ -4,6 +4,12 @@ Next.js + TypeScript portfolio dApp for the overcollateralized lending market in
 
 Stack: **wagmi / viem**, injected wallet (MetaMask) + optional WalletConnect, **Anvil** (`31337`, default) or **Sepolia** (`11155111`) via env.
 
+## Demo
+
+[.mp4 demo — Cascade suite walkthrough (EN slides)](https://github.com/DiegoCascavita/defi-dapp/releases/download/cascade-demo-en-slides/cascade-demo-en-slides.mp4)
+
+Short English walkthrough of Cascade Lend (wallet, supply/borrow, health factor) and the demo Cascade Vault panel. The video is a GitHub Release asset (`cascade-demo-en-slides`), not committed to git history.
+
 ## Cascade Suite
 
 Related DeFi portfolio (stablecoin → lending → UI → vault):
